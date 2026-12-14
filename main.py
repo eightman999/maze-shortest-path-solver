@@ -1,5 +1,6 @@
 # Reads every maze from the single /input/*.in file.
 # Runs a breadth-first search over the flattened grid string from S to E.
+# The search is deterministic and uses a fixed neighbour order: up, down, left, right in flattened-index terms.
 # Writes the shortest step counts (or -1 if unreachable) to the matching /output file.
 import glob
 f=glob.glob('/input/*.in')[0]
