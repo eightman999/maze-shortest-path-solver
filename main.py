@@ -3,6 +3,8 @@
 # lookups never need bounds checks. BFS expands level by level
 # from the start; the level at which the exit is first reached
 # is the answer, or -1 if the queue empties without reaching it.
+# Mazes in one file are separated by a single empty line and
+# are answered in file order.
 
 import os
 from collections import deque
