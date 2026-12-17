@@ -10,59 +10,47 @@
 #   shortest S->E path, or -1 when E cannot be reached.
 #
 # Approach
-#   Each maze is flattened into a bytearray framed by a one-cell wall
-#   border, so the four neighbours of any cell are always in range and
-#   no bounds checks are needed.  Visited cells are walled off in place
-#   (written as '#'), which folds the visited set into the grid itself.
-#   The frontier is expanded level by level, so the level at which the
-#   exit first appears is already the shortest distance.
+#   Each maze is copied into a grid of mutable rows surrounded by a
+#   one-cell wall border, so every cell's four neighbours are always
+#   in range and no bounds checks are needed.  A cell is marked visited
+#   by overwriting it with '#', which folds the visited set into the
+#   grid itself.  The frontier is a FIFO queue processed level by
+#   level, so the first time the exit is dequeued its distance is
+#   already the shortest.
 
 import os
+from collections import deque
 
 
 def shortest_path(lines):
     """Return the BFS distance from 'S' to 'E' in the maze, or -1."""
-    stride = len(lines[0]) + 2
-    border = "#" * stride
-    grid = bytearray(
-        (border + "".join("#" + row + "#" for row in lines) + border).encode()
-    )
-    start = grid.index(83)  # 'S'
-    goal = grid.index(69)   # 'E'
-    grid[start] = 35        # wall off the start: visited == '#'
+    width = len(lines[0])
 
-    frontier = [start]
-    steps = 0
-    while frontier:
-        steps += 1
-        nxt = []
-        push = nxt.append
-        for cur in frontier:
-            nb = cur + 1
-            if nb == goal:
-                return steps
-            if grid[nb] != 35:
-                grid[nb] = 35
-                push(nb)
-            nb = cur - 1
-            if nb == goal:
-                return steps
-            if grid[nb] != 35:
-                grid[nb] = 35
-                push(nb)
-            nb = cur + stride
-            if nb == goal:
-                return steps
-            if grid[nb] != 35:
-                grid[nb] = 35
-                push(nb)
-            nb = cur - stride
-            if nb == goal:
-                return steps
-            if grid[nb] != 35:
-                grid[nb] = 35
-                push(nb)
-        frontier = nxt
+    grid = [bytearray(b"#" * (width + 2))]
+    start = goal = None
+    for r, row in enumerate(lines):
+        padded = bytearray(b"#" + row.encode() + b"#")
+        for c in range(1, width + 1):
+            cell = padded[c]
+            if cell == 83:  # 'S'
+                start = (r + 1, c)
+            elif cell == 69:  # 'E'
+                goal = (r + 1, c)
+        grid.append(padded)
+    grid.append(bytearray(b"#" * (width + 2)))
+
+    queue = deque([start + (0,)])
+    grid[start[0]][start[1]] = 35  # wall off the start: visited == '#'
+
+    while queue:
+        r, c, dist = queue.popleft()
+        dist += 1
+        for nr, nc in ((r, c + 1), (r, c - 1), (r + 1, c), (r - 1, c)):
+            if (nr, nc) == goal:
+                return dist
+            if grid[nr][nc] != 35:
+                grid[nr][nc] = 35
+                queue.append((nr, nc, dist))
     return -1
 
 
